@@ -1,0 +1,690 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>英语学习 - 中译英练习</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+  :root {
+    --bg: #f4f5f9;
+    --surface: #ffffff;
+    --surface2: #eef0f5;
+    --primary: #6c63ff;
+    --primary-glow: rgba(108, 99, 255, 0.15);
+    --accent: #0099cc;
+    --text: #1a1a2e;
+    --text2: #5a5a7a;
+    --text3: #9898b8;
+    --success: #00c853;
+    --success-bg: rgba(0, 200, 83, 0.08);
+    --error: #ff1744;
+    --error-bg: rgba(255, 23, 68, 0.08);
+    --radius: 16px;
+    --radius-sm: 10px;
+    --border: rgba(0, 0, 0, 0.06);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background:
+      radial-gradient(ellipse at 20% 50%, rgba(108, 99, 255, 0.04) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(0, 153, 204, 0.04) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 80%, rgba(0, 200, 83, 0.03) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app { position: relative; z-index: 1; max-width: 680px; margin: 0 auto; padding: 16px 20px 40px; }
+
+  .header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 0 16px; flex-wrap: wrap; gap: 8px;
+  }
+  .logo { display: flex; align-items: center; gap: 12px; }
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: var(--primary);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 800; color: #fff;
+  }
+  .logo-text { font-size: 18px; font-weight: 700; }
+  .logo-sub { font-size: 10px; color: var(--text3); display: block; }
+
+  .header-stats {
+    display: flex; gap: 12px;
+  }
+  .stat-item { text-align: center; }
+  .stat-num { font-size: 15px; font-weight: 700; color: var(--accent); }
+  .stat-label { font-size: 10px; color: var(--text3); }
+
+  .mode-tabs {
+    display: flex; gap: 2px; margin-bottom: 20px;
+  }
+  .mode-btn {
+    flex: 1; padding: 8px 12px; border: none;
+    background: transparent; color: var(--text3);
+    font-size: 13px; font-weight: 500; cursor: pointer;
+    border-radius: 8px; transition: all 0.2s;
+    font-family: inherit; text-align: center;
+  }
+  .mode-btn:hover { color: var(--text); background: rgba(0,0,0,0.04); }
+  .mode-btn.active { color: var(--primary); font-weight: 600; background: transparent; }
+  .mode-btn .mode-icon { font-size: 15px; display: block; margin-bottom: 1px; }
+  .mode-btn .mode-label { font-size: 12px; }
+
+  .panel { display: none; animation: fadeUp 0.35s ease; }
+  .panel.active { display: block; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Topic selection */
+  .topic-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+  }
+  .topic-btn {
+    padding: 14px 10px; border: none;
+    background: transparent; border-radius: 10px;
+    color: var(--text); cursor: pointer; transition: all 0.2s;
+    font-family: inherit; text-align: center;
+  }
+  .topic-btn:hover {
+    background: rgba(108, 99, 255, 0.06);
+  }
+  .topic-btn .topic-icon { font-size: 28px; display: block; margin-bottom: 6px; }
+  .topic-btn .topic-name { font-size: 14px; font-weight: 600; }
+  .topic-btn .topic-count { font-size: 11px; color: var(--text3); margin-top: 4px; }
+
+  /* Quiz progress */
+  .quiz-progress {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 16px;
+  }
+  .quiz-progress-bar {
+    flex: 1; height: 4px;
+    background: rgba(0,0,0,0.06);
+    border-radius: 2px; overflow: hidden;
+  }
+  .quiz-progress-fill {
+    height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent));
+    border-radius: 3px; transition: width 0.4s;
+  }
+  .quiz-progress-text { font-size: 13px; color: var(--text2); white-space: nowrap; }
+
+  /* Chinese prompt card */
+  .chinese-card {
+    padding: 28px 20px 20px;
+    margin-bottom: 16px;
+    text-align: center;
+  }
+  .chinese-label {
+    font-size: 11px; letter-spacing: 1px;
+    color: var(--text3); margin-bottom: 8px;
+  }
+  .chinese-text {
+    font-size: 24px;
+    line-height: 1.6;
+    color: var(--text);
+    font-weight: 700;
+  }
+  .chinese-hint {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 10px;
+  }
+
+  /* Hint chips */
+  .hint-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+    margin: 12px 0 4px;
+  }
+  .hint-chip {
+    background: rgba(108, 99, 255, 0.1);
+    border: 1px solid rgba(108, 99, 255, 0.2);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 13px;
+    color: var(--accent);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .hint-chip:hover {
+    background: rgba(108, 99, 255, 0.2);
+    transform: translateY(-1px);
+  }
+  .hint-chip .chip-word { font-weight: 600; }
+  .hint-chip .chip-arrow { color: var(--text3); margin: 0 4px; }
+  .hint-chip .chip-zh { color: var(--text2); }
+
+  /* Word input area */
+  .word-input-area {
+    padding: 4px 0;
+    margin-bottom: 10px;
+  }
+  .word-input-label {
+    font-size: 12px; color: var(--text3); margin-bottom: 12px;
+  }
+  .word-input-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 14px;
+  }
+  .word-input-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    position: relative;
+  }
+  .word-input-box input {
+    width: 72px;
+    padding: 6px 2px;
+    text-align: center;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid rgba(0,0,0,0.1);
+    border-radius: 0;
+    color: var(--text);
+    font-size: 15px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .word-input-box input:focus {
+    border-bottom-color: var(--primary);
+  }
+  .word-input-box input.correct {
+    border-bottom-color: var(--success) !important;
+  }
+  .word-input-box input.wrong {
+    border-bottom-color: var(--error) !important;
+  }
+  .word-input-box .word-index {
+    font-size: 9px;
+    color: var(--text3);
+  }
+  .word-input-box .word-hint {
+    font-size: 11px;
+    color: var(--accent);
+    margin-top: 2px;
+    text-align: center;
+    opacity: 0;
+    transition: opacity 0.15s;
+    min-height: 16px;
+    line-height: 1.2;
+  }
+  .word-input-box .word-hint.show {
+    opacity: 1;
+  }
+  .word-input-box .word-hint.show-en {
+    opacity: 1;
+    color: var(--success);
+    font-weight: 600;
+  }
+  .word-input-box .hint-trigger {
+    font-size: 11px;
+    color: var(--text3);
+    cursor: pointer;
+    margin-top: 1px;
+    transition: color 0.15s;
+    user-select: none;
+  }
+  .word-input-box .hint-trigger:hover,
+  .word-input-box .hint-trigger.active {
+    color: var(--primary);
+  }
+  .word-bottom-row {
+    display: flex;
+    gap: 6px;
+    margin-top: 1px;
+  }
+  .word-bottom-row .speak-trigger {
+    font-size: 11px;
+    color: var(--text3);
+    cursor: pointer;
+    transition: color 0.15s;
+    user-select: none;
+  }
+  .word-bottom-row .speak-trigger:hover {
+    color: var(--accent);
+  }
+  .word-input-actions {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+
+  .quiz-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* Word breakdown */
+  .breakdown-section {
+    margin: 14px 0;
+    animation: fadeUp 0.3s ease;
+  }
+  .breakdown-title {
+    font-size: 12px; color: var(--text3); text-transform: uppercase;
+    letter-spacing: 1px; margin-bottom: 8px; font-weight: 600;
+  }
+  .breakdown-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .breakdown-word {
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+  }
+  .breakdown-word:hover {
+    background: rgba(108, 99, 255, 0.05);
+  }
+  .breakdown-word .bw-en {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .breakdown-word .bw-zh {
+    font-size: 11px;
+    color: var(--text2);
+  }
+  .breakdown-word .bw-saved {
+    font-size: 10px;
+    color: var(--success);
+  }
+
+  /* Buttons */
+  .btn {
+    padding: 8px 18px; border: none; border-radius: 8px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: all 0.2s; font-family: inherit;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+  }
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-secondary {
+    background: transparent; color: var(--text3);
+  }
+  .btn-secondary:hover { color: var(--text); background: rgba(0,0,0,0.04); }
+  .btn-accent {
+    background: transparent; color: var(--accent);
+  }
+  .btn-accent:hover { background: rgba(0,153,204,0.06); }
+  .btn-sm { padding: 5px 12px; font-size: 12px; }
+
+  /* Quiz result */
+  .quiz-result {
+    padding: 36px 20px;
+    text-align: center;
+  }
+  .quiz-result .score-big {
+    font-size: 56px; font-weight: 800;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .quiz-result .score-label { font-size: 15px; color: var(--text2); margin: 8px 0 16px; }
+  .quiz-result .score-detail { font-size: 14px; color: var(--text3); margin-bottom: 20px; }
+
+  /* Free translate */
+  .free-input-wrapper textarea {
+    width: 100%; min-height: 80px;
+    padding: 12px 0;
+    background: transparent; border: none; outline: none;
+    color: var(--text); font-size: 15px;
+    font-family: 'Inter', sans-serif; line-height: 1.6;
+    resize: vertical;
+  }
+  .free-input-wrapper textarea::placeholder { color: var(--text3); font-size: 13px; }
+  .free-actions {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 6px 0;
+    flex-wrap: wrap; gap: 8px;
+  }
+  .free-hint { font-size: 12px; color: var(--text3); }
+  .free-hint kbd { background: rgba(0,0,0,0.08); padding: 2px 7px; border-radius: 4px; font-size: 11px; border: 1px solid rgba(0,0,0,0.1); }
+
+  .result-card {
+    padding: 16px 4px;
+    margin: 10px 0;
+    border-bottom: 1px solid rgba(0,0,0,0.04);
+    animation: fadeUp 0.3s ease;
+  }
+  .result-card .label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--text3); font-weight: 600; margin-bottom: 6px; }
+  .result-card .en-text { font-size: 20px; line-height: 1.6; color: var(--accent); font-weight: 500; }
+  .result-card .zh-text { font-size: 14px; color: var(--text2); margin-top: 6px; }
+
+  /* Tabs & vocab */
+  .tab-bar {
+    display: flex; gap: 2px; margin: 20px 0 12px;
+  }
+  .tab-btn {
+    padding: 6px 14px; border: none; background: transparent;
+    color: var(--text3); font-size: 13px; font-weight: 500;
+    cursor: pointer; border-radius: 6px; transition: all 0.2s; font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--text); background: rgba(0,0,0,0.04); }
+  .tab-btn.active { color: var(--primary); font-weight: 600; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; animation: fadeUp 0.25s ease; }
+
+  .vocab-list { display: grid; gap: 5px; }
+  .vocab-item {
+    padding: 10px 4px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid rgba(0,0,0,0.04);
+  }
+  .vocab-word { font-weight: 600; font-size: 14px; }
+  .vocab-meaning { color: var(--text2); font-size: 12px; }
+  .vocab-remove {
+    background: none; border: none; color: var(--text3);
+    cursor: pointer; font-size: 16px; padding: 2px 8px; border-radius: 6px; transition: all 0.2s;
+  }
+  .vocab-remove:hover { color: var(--error); background: var(--error-bg); }
+  .empty-state { text-align: center; padding: 50px 20px; color: var(--text3); }
+  .empty-state .empty-icon { font-size: 40px; margin-bottom: 12px; opacity: 0.5; }
+  .empty-state p { font-size: 14px; }
+
+  .toast {
+    position: fixed; bottom: 30px; left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--surface); border: 1px solid rgba(0,0,0,0.1);
+    border-radius: var(--radius-sm); padding: 12px 22px;
+    font-size: 14px; color: var(--text); box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+    opacity: 0; transition: all 0.35s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+    z-index: 100;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 640px) {
+    .app { padding: 12px; }
+    .header { padding: 10px 0 16px; }
+    .logo-text { font-size: 16px; }
+    .chinese-text { font-size: 21px; }
+    .chinese-card { padding: 24px 20px; }
+    .topic-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- Header -->
+  <header class="header">
+    <div class="logo">
+      <div class="logo-icon">E</div>
+      <div>
+        <div class="logo-text">中译英练习</div>
+        <span class="logo-sub">Chinese → English</span>
+      </div>
+    </div>
+    <div class="header-stats">
+      <div class="stat-item">
+        <div class="stat-num" id="vocabCount">0</div>
+        <div class="stat-label">生词</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" id="scoreCount">0</div>
+        <div class="stat-label">答对</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mode Tabs -->
+  <div class="mode-tabs">
+    <button class="mode-btn active" onclick="switchMode('quiz', this)">
+      <span class="mode-icon">✏️</span>
+      <span class="mode-label">句子练习</span>
+    </button>
+    <button class="mode-btn" onclick="switchMode('daily', this)">
+      <span class="mode-icon">📅</span>
+      <span class="mode-label">每日学习</span>
+    </button>
+    <button class="mode-btn" onclick="switchMode('review', this)" style="position:relative">
+      <span class="mode-icon">🔄</span>
+      <span class="mode-label">复习</span>
+      <span id="reviewBadge" style="position:absolute;top:0;right:-2px;background:var(--error);color:#fff;font-size:10px;border-radius:10px;padding:0 6px;min-width:18px;height:18px;line-height:18px;display:none"></span>
+    </button>
+    <button class="mode-btn" onclick="switchMode('free', this)">
+      <span class="mode-icon">📖</span>
+      <span class="mode-label">自由翻译</span>
+    </button>
+    <button class="mode-btn" onclick="switchMode('vocab', this)">
+      <span class="mode-icon">📚</span>
+      <span class="mode-label">生词本</span>
+    </button>
+  </div>
+
+  <!-- ===================== QUIZ ===================== -->
+  <div class="panel active" id="panel-quiz">
+    <div id="quizSetup">
+      <div class="topic-grid" id="topicGrid"></div>
+    </div>
+
+    <div id="quizActive" style="display:none">
+      <div class="quiz-progress">
+        <span style="font-size:14px;font-weight:600" id="topicBadge"></span>
+        <div class="quiz-progress-bar">
+          <div class="quiz-progress-fill" id="progressFill"></div>
+        </div>
+        <span class="quiz-progress-text" id="progressText">0/0</span>
+      </div>
+
+      <div class="chinese-card">
+        <div class="chinese-label">📝 请翻译成英语</div>
+        <div class="chinese-text" id="chinesePrompt"></div>
+        <div class="hint-chips" id="hintChips" style="display:none"></div>
+        <div class="chinese-hint" id="chineseHint">💡 点击"提示"查看单词含义</div>
+      </div>
+
+      <div id="quizStatus" style="text-align:center;font-size:13px;color:var(--text2);margin-bottom:8px;min-height:20px"></div>
+
+      <div class="word-input-area" id="wordInputArea">
+        <div class="word-input-label">✍️ 在每个框中输入对应单词：</div>
+        <div class="word-input-row" id="wordInputRow"></div>
+        <div class="word-input-actions">
+          <button class="btn btn-primary" onclick="checkWords()">✓ 检查答案</button>
+          <button class="btn btn-secondary" onclick="showWordHints()">💡 提示</button>
+          <button class="btn btn-secondary" onclick="revealAnswer()">👁 显示答案</button>
+        </div>
+      </div>
+
+      <div class="breakdown-section" id="breakdownSection" style="display:none">
+        <div class="breakdown-title">🔤 单词拆分 · 点击收藏</div>
+        <div class="breakdown-grid" id="breakdownGrid"></div>
+      </div>
+
+      <div class="quiz-actions">
+        <button class="btn btn-secondary" onclick="endQuiz()">✕ 结束</button>
+        <button class="btn btn-secondary" onclick="skipSentence()">⏭ 跳过</button>
+        <button class="btn btn-accent" onclick="speakCurrentEN()">🔊 朗读</button>
+      </div>
+    </div>
+
+    <div id="quizResult" style="display:none">
+      <div class="quiz-result">
+        <div class="score-big" id="finalScore">0%</div>
+        <div class="score-label" id="finalLabel"></div>
+        <div class="score-detail" id="finalDetail"></div>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="restartQuiz()">🔄 再来一次</button>
+          <button class="btn btn-secondary" onclick="endQuiz()">返回选主题</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== DAILY ===================== -->
+  <div class="panel" id="panel-daily">
+    <div id="dailyActive">
+      <div class="quiz-progress">
+        <span style="font-size:14px;font-weight:600">📅 每日学习</span>
+        <div class="quiz-progress-bar">
+          <div class="quiz-progress-fill" id="dailyProgressFill"></div>
+        </div>
+        <span class="quiz-progress-text" id="dailyProgressText">0/50</span>
+      </div>
+
+      <div id="dailySummary" style="text-align:center;margin-bottom:16px;color:var(--text3);font-size:13px;"></div>
+
+      <div class="chinese-card">
+        <div class="chinese-label">📝 请翻译成英语</div>
+        <div class="chinese-text" id="dailyChinesePrompt"></div>
+        <div class="hint-chips" id="dailyHintChips" style="display:none"></div>
+        <div class="chinese-hint" id="dailyChineseHint">💡 点击"提示"查看单词含义</div>
+      </div>
+
+      <div id="dailyStatus" style="text-align:center;font-size:13px;color:var(--text2);margin-bottom:8px;min-height:20px"></div>
+
+      <div class="word-input-area">
+        <div class="word-input-label">✍️ 在每个框中输入对应单词：</div>
+        <div class="word-input-row" id="dailyWordInputRow"></div>
+        <div class="word-input-actions">
+          <button class="btn btn-primary" onclick="dailyCheckWords()">✓ 检查答案</button>
+          <button class="btn btn-secondary" onclick="dailyShowHints()">💡 提示</button>
+          <button class="btn btn-secondary" onclick="dailyReveal()">👁 显示答案</button>
+        </div>
+      </div>
+
+      <div class="breakdown-section" id="dailyBreakdown" style="display:none">
+        <div class="breakdown-title">🔤 单词拆分 · 点击收藏</div>
+        <div class="breakdown-grid" id="dailyBreakdownGrid"></div>
+      </div>
+
+      <div class="quiz-actions">
+        <button class="btn btn-secondary" onclick="dailySkip()">⏭ 跳过</button>
+        <button class="btn btn-accent" onclick="dailySpeak()">🔊 朗读</button>
+      </div>
+    </div>
+
+    <div id="dailyResult" style="display:none">
+      <div class="quiz-result">
+        <div class="score-big" id="dailyFinalScore">0%</div>
+        <div class="score-label" id="dailyFinalLabel"></div>
+        <div class="score-detail" id="dailyFinalDetail"></div>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px">
+          <button class="btn btn-primary" onclick="startDailyStudy()">🔄 继续学习</button>
+          <button class="btn btn-secondary" onclick="switchMode('quiz',document.querySelectorAll('.mode-btn')[0])">✏️ 主题练习</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== REVIEW ===================== -->
+  <div class="panel" id="panel-review">
+    <div id="reviewActive">
+      <div class="quiz-progress">
+        <span style="font-size:14px;font-weight:600">🔄 艾宾浩斯复习</span>
+        <div class="quiz-progress-bar">
+          <div class="quiz-progress-fill" id="reviewProgressFill"></div>
+        </div>
+        <span class="quiz-progress-text" id="reviewProgressText">0/0</span>
+      </div>
+
+      <div id="reviewSummary" style="text-align:center;margin-bottom:16px;color:var(--text3);font-size:13px;"></div>
+
+      <div class="chinese-card">
+        <div class="chinese-label">📝 还记得这句吗？</div>
+        <div class="chinese-text" id="reviewChinesePrompt"></div>
+        <div class="hint-chips" id="reviewHintChips" style="display:none"></div>
+        <div class="chinese-hint" id="reviewChineseHint">💡 点击"提示"查看单词含义</div>
+      </div>
+
+      <div id="reviewStatus" style="text-align:center;font-size:13px;color:var(--text2);margin-bottom:8px;min-height:20px"></div>
+      <div id="reviewStageInfo" style="text-align:center;font-size:11px;color:var(--text3);margin-bottom:4px;min-height:16px"></div>
+
+      <div class="word-input-area">
+        <div class="word-input-label">✍️ 填入对应的英语单词：</div>
+        <div class="word-input-row" id="reviewWordInputRow"></div>
+        <div class="word-input-actions">
+          <button class="btn btn-primary" onclick="reviewCheck()">✓ 检查</button>
+          <button class="btn btn-secondary" onclick="reviewShowHints()">💡 提示</button>
+          <button class="btn btn-secondary" onclick="reviewReveal()">👁 显示答案</button>
+        </div>
+      </div>
+
+      <div class="breakdown-section" id="reviewBreakdown" style="display:none">
+        <div class="breakdown-title">🔤 单词拆分</div>
+        <div class="breakdown-grid" id="reviewBreakdownGrid"></div>
+      </div>
+
+      <div class="quiz-actions">
+        <button class="btn btn-secondary" onclick="reviewSkip()">⏭ 不记得</button>
+        <button class="btn btn-accent" onclick="speakText(S.reviewSentences[S.reviewIdx]?.en || '')">🔊 朗读</button>
+      </div>
+    </div>
+
+    <div id="reviewResult" style="display:none">
+      <div class="quiz-result">
+        <div class="score-big" id="reviewFinalScore">0%</div>
+        <div class="score-label" id="reviewFinalLabel"></div>
+        <div class="score-detail" id="reviewFinalDetail"></div>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px">
+          <button class="btn btn-primary" onclick="startReview()">🔄 继续复习</button>
+          <button class="btn btn-secondary" onclick="switchMode('daily',document.querySelectorAll('.mode-btn')[1])">📅 每日学习</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== FREE ===================== -->
+  <div class="panel" id="panel-free">
+    <div class="free-input-wrapper">
+      <textarea id="freeInput" placeholder="输入中文，翻译成英语&#10;例如：我每天早上七点起床。" rows="3"></textarea>
+      <div class="free-actions">
+        <span class="free-hint"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> 翻译</span>
+        <button class="btn btn-primary" onclick="freeTranslate()">🔍 翻译</button>
+      </div>
+    </div>
+    <div id="freeResults"></div>
+  </div>
+
+  <!-- ===================== VOCAB ===================== -->
+  <div class="panel" id="panel-vocab">
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchTab('vocab-list',this)">📚 生词本</button>
+      <button class="tab-btn" onclick="switchTab('history',this)">📋 历史</button>
+    </div>
+    <div class="tab-content active" id="tab-vocab-list">
+      <div class="vocab-list" id="vocabList"></div>
+    </div>
+    <div class="tab-content" id="tab-history">
+      <div class="vocab-list" id="historyList"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="topics.js"></script>
+
+<script src="app.js"></script>
+</body>
+</html>
